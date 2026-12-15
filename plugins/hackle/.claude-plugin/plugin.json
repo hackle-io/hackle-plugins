@@ -1,0 +1,9 @@
+{
+  "name": "hackle",
+  "version": "0.2.0",
+  "description": "Use Hackle as an expert analyst - analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
+  "author": {
+    "name": "Hackle",
+    "url": "https://www.hackle.io"
+  }
+}

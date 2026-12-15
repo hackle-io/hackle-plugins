@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "hackle": {
+      "type": "http",
+      "url": "https://mcp.hackle.io/mcp"
+    }
+  }
+}

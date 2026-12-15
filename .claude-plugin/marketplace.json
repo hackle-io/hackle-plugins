@@ -1,0 +1,35 @@
+{
+  "name": "hackle-plugins",
+  "owner": {
+    "name": "Hackle"
+  },
+  "metadata": {
+    "description": "Hackle plugins for AI coding agents",
+    "version": "0.0.1"
+  },
+  "plugins": [
+    {
+      "name": "hackle",
+      "source": "./plugins/hackle",
+      "description": "Use Hackle as an expert analyst - analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
+      "author": {
+        "name": "Hackle",
+        "url": "https://www.hackle.io"
+      },
+      "homepage": "https://www.hackle.io",
+      "keywords": [
+        "hackle",
+        "analytics",
+        "ab-test",
+        "experiment",
+        "data-report",
+        "retention",
+        "crm",
+        "in-app-message",
+        "kakao-message",
+        "brief"
+      ],
+      "category": "analytics"
+    }
+  ]
+}
