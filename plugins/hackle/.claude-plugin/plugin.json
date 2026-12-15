@@ -1,7 +1,7 @@
 {
   "name": "hackle",
-  "version": "0.2.0",
-  "description": "Use Hackle as an expert analyst - analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
+  "version": "0.3.0",
+  "description": "Use Hackle as an expert analyst and integration engineer - integrate the SDK or migrate from Amplitude and Braze, analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
   "author": {
     "name": "Hackle",
     "url": "https://www.hackle.io"
