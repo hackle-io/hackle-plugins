@@ -1,6 +1,6 @@
-# Hackle Plugin for Claude Code
+# Hackle Plugin for Claude
 
-Claude Code 에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
+Claude Code 와 Claude 데스크탑 앱에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
 
 설치하면 두 가지가 함께 들어옵니다.
 
@@ -8,6 +8,17 @@ Claude Code 에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연�
 - **스킬 9개**: "실험 결과 분석해줘", "핵클 SDK 연동해줘" 같은 요청에 맞는 작업 절차입니다. 숫자를 잘못 읽기 쉬운 지점(덜 끝난 기간, 서로 다른 전환율 분모 등)을 걸러 내고, 다음에 할 일까지 정리합니다.
 
 ## 설치
+
+### Claude 데스크탑 앱
+
+1. 왼쪽 사이드바에서 **Customize** 를 열고 **Plugins** 탭으로 갑니다.
+2. **Add → Add marketplace → Add from a repository** 를 누르고 `hackle-io/hackle-plugins` 를 입력합니다.
+3. 목록에 나온 `hackle` 플러그인을 선택해 **Add** 를 누릅니다.
+4. Hackle 연결 인증 화면이 뜨면 Hackle API 키를 입력합니다.
+
+데스크탑 앱의 **Code** 탭에서는 입력창 옆 **+ → Plugins → Browse plugins** 에서도 설치할 수 있습니다. 메뉴 이름은 앱 버전에 따라 조금 다를 수 있습니다.
+
+### Claude Code
 
 Claude Code 에서 아래 명령을 차례로 입력합니다.
 
@@ -21,7 +32,11 @@ Claude Code 에서 아래 명령을 차례로 입력합니다.
 
 > Hackle MCP 를 `claude mcp add ... https://mcp.hackle.io/mcp` 로 이미 직접 추가했다면 같은 도구가 두 번 보입니다. 둘 중 하나를 지워 주세요.
 
-### 업데이트
+### 조직 전체에 배포 (Team·Enterprise)
+
+조직 Owner 가 **Organization settings → Plugins & skills** 의 **Marketplaces** 탭에서 `hackle-io/hackle-plugins` 를 추가하고, **Inventory** 탭에서 `hackle` 의 **Default access** 를 지정하면 구성원 모두에게 설치됩니다. Cowork 와 Skills 가 먼저 켜져 있어야 합니다.
+
+### 업데이트 (Claude Code)
 
 터미널에서 실행한 뒤 Claude Code 를 다시 시작합니다.
 
@@ -68,19 +83,19 @@ claude plugin update hackle@hackle-plugins
 | `integrate-sdk` | 코드베이스의 플랫폼을 감지해 Hackle SDK 설치·초기화·사용자 식별·이벤트 트래킹까지 연동하고 검증합니다 | "핵클 SDK 연동해줘", "이벤트 트래킹 붙여줘" |
 | `migrate-sdk` | Amplitude·Braze 호출을 모두 찾아 매핑표로 정리하고, 일정 기간 두 도구에 함께 수집해 숫자를 비교한 뒤 기능 플래그로 기존 SDK 를 끄는 4단계로 옮깁니다 | "앰플리튜드에서 핵클로 옮겨줘", "병행 수집 결과 비교해줘" |
 
-SDK 연동 스킬은 코드를 쓰기 전에 [Hackle 개발자 문서](https://docs.hackle.io)의 해당 플랫폼 페이지를 읽고, 단계마다 멈춰 검토를 요청합니다.
+SDK 연동 스킬은 저장소의 코드를 읽고 고치므로 Claude Code 나 데스크탑 앱의 Code 탭에서 쓰세요. 코드를 쓰기 전에 [Hackle 개발자 문서](https://docs.hackle.io)의 해당 플랫폼 페이지를 읽고, 단계마다 멈춰 검토를 요청합니다.
 
 ## 알아 두세요
 
 - **SDK 연동 스킬만 코드를 수정합니다.** 나머지 스킬은 Hackle 데이터를 읽기만 합니다. 실험 시작·종료, 차트 수정, 메시지 발송, 기능 플래그 생성은 Hackle 대시보드에서 해 주세요.
 - **비밀 값은 대화에 넣지 마세요.** SDK 키 같은 비밀 값은 스킬이 설정 파일의 자리표시로 남기고, 값은 직접 채우도록 안내합니다.
-- **소스 코드와 데이터는 AI 서비스로 전송됩니다.** Claude Code 가 읽은 코드와 Hackle MCP 가 가져온 데이터는 Claude 에 전달됩니다. 회사 정책을 먼저 확인해 주세요.
+- **소스 코드와 데이터는 AI 서비스로 전송됩니다.** Claude 가 읽은 코드와 Hackle MCP 가 가져온 데이터는 Claude 에 전달됩니다. 회사 정책을 먼저 확인해 주세요.
 - **이벤트 도착 여부는 대시보드에서 확인합니다.** MCP 로는 수집된 이벤트를 볼 수 없어서, 스킬은 빌드·디버그 로그·네트워크 요청까지 확인하고 나머지는 확인할 항목으로 알려 드립니다.
 - 스킬이 처리하지 못하는 요청은 Hackle 팀에 피드백으로 보낼지 묻습니다.
 
 ## 요구 사항
 
-- [Claude Code](https://claude.com/claude-code)
+- [Claude Code](https://claude.com/claude-code) 또는 Claude 데스크탑 앱
 - Hackle 계정과 API 키
 
 ## 문의
