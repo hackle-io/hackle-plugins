@@ -71,9 +71,13 @@ Find the real login, logout and session-restore code paths and wire all three.
 
 ### Step 5: Track events and properties
 
-1. **Propose a tracking plan** from the code: the 5 to 15 user actions that matter (sign-up, search, add to cart, purchase, ...), each with an event key, its properties, and the file and function where it fires. Reuse the names of an existing analytics SDK if there is one.
-2. **Check what Hackle already needs.** Campaigns and experiments already set up in the workspace refer to specific event keys. List the active ones with `in-app-message-list` (status `ACTIVE`) and `experiment-list` (status `RUNNING`, `READY`), then read their trigger and metric events with `in-app-message-detail` and `experiment-detail` - up to 10 in total. Include those keys so they start working.
-3. Get the user's agreement on the plan, then add the calls.
+The tracking plan (taxonomy) comes out as a document the team can review **before** any tracking code is written. Format and columns: `references/tracking-plan.md`.
+
+1. **Draft the plan** from the code: the user actions that matter (sign-up, search, add to cart, purchase, ...), usually 5 to 15; a small app may have fewer. Each event gets a key, a description, when it fires, its properties, the `value` if any, and the file and function where it fires. Reuse the names of an existing analytics SDK if there is one. Add the user properties to set.
+2. **Check what Hackle already needs.** Campaigns and experiments already set up in the workspace refer to specific event keys. List the active ones with `in-app-message-list` (status `ACTIVE`) and `experiment-list` (status `RUNNING`, `READY`), then read their trigger and metric events with `in-app-message-detail` and `experiment-detail` - up to 10 in total. Include those keys so they start working. A brand-new workspace has none; say so in one line.
+3. **Write the plan out** as `hackle-tracking-plan/events.csv` and `hackle-tracking-plan/properties.csv` in the repository (or where the project keeps its docs). If a Google Sheets or Google Drive tool is connected in this session, offer to put the same tables in a Google Sheet and give the link.
+4. **Stop and ask for review.** The user, or their marketer or analyst, may edit the file or the sheet. When they say it is done, read it back and implement **what it says now**, not your draft.
+5. Add the calls, then set each row's `status` to `implemented` in the file (and the sheet, if there is one). The plan stays in the repository as the reference for what is tracked.
 
 Rules:
 
@@ -116,7 +120,7 @@ The Hackle MCP has no tool that shows received events, so arrival on Hackle's si
 ### Step 8: Hand off
 
 - What was installed and where it is initialized
-- The tracking plan as implemented: event key, properties, file
+- The tracking plan file (and sheet link), with every row's status
 - What was verified, and what still needs a human check
 - Anything left for the dashboard, as one list
 

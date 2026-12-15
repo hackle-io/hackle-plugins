@@ -137,4 +137,6 @@ These are not rows, but phase 2 needs them. List them in the end-of-phase messag
 
 ## End of phase
 
-Stop and ask the user to review both files and every merge, rename and new key you proposed. Then give them the list of aliases and descriptions to set in the dashboard once the events start arriving.
+If a Google Sheets or Google Drive tool is connected in this session, offer to put both tables in one Google Sheet (tabs `events` and `properties`) and give the link; when the review is done, read the sheet back and update the CSV files from it.
+
+Stop and ask the user to review both files and every merge, rename and new key you proposed. Continue from the files as they stand after the review, not from your draft. Then give them the list of aliases and descriptions to set in the dashboard once the events start arriving.
