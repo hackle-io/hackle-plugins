@@ -48,4 +48,14 @@ A property used by several events gets one row per event, so each event's defini
 
 When a Google Sheets or Google Drive tool is connected and the user wants a sheet, create one spreadsheet with two tabs, `events` and `properties`, holding exactly the CSV columns above. Give the link. When the review is done, read the sheet back, update the CSV files from it, and implement from the CSV files, so the repository and the sheet agree. Never ask the user to paste a sheet's contents into the chat when a tool can read it.
 
-Without such a tool, the CSV files are the deliverable. Tell the user they can import them into Google Sheets or open them in Excel and send them back edited.
+## Excel file
+
+Without a Google tool, `scripts/tracking_plan.py` (Python 3 standard library only) converts between the CSV files and one `.xlsx`:
+
+| Command | What it does |
+| --- | --- |
+| `tracking_plan.py export <plan_dir> [-o file.xlsx]` | CSV → `.xlsx` with an `events` and a `properties` sheet, header row frozen, dropdowns for `status`, `type` and `personal_data`. Every cell is text, so long IDs stay exact |
+| `tracking_plan.py import <file.xlsx> <plan_dir>` | Reviewed `.xlsx` → CSV. Prints the rows added, removed and changed. Keeps the CSV files' BOM and line endings, and any column the reviewer added. Exits 2 and writes nothing when a sheet or a required column is missing or a key is duplicated |
+| `tracking_plan.py bom <plan_dir>` | Adds a UTF-8 BOM to the CSV files so Excel opens Korean text correctly |
+
+The sheet and column names must stay as exported; rows can be added, removed, reordered and edited freely. Tests: `python3 -m pytest scripts/test_tracking_plan.py` (needs pytest and openpyxl).

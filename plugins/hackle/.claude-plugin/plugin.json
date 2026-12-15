@@ -1,6 +1,6 @@
 {
   "name": "hackle",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "description": "Use Hackle as an expert analyst and integration engineer - integrate the SDK or migrate from Amplitude and Braze, analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
   "author": {
     "name": "Hackle",
