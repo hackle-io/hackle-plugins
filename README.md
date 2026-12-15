@@ -100,6 +100,10 @@ SDK 연동 스킬은 저장소의 코드를 읽고 고치므로 Claude Code 나 
 - Claude(웹·데스크탑 앱) 또는 [Claude Code](https://claude.com/claude-code)
 - Hackle 계정과 API 키
 
+## 라이선스
+
+[MIT](LICENSE)
+
 ## 문의
 
 [Hackle](https://hackle.io) 또는 이 저장소의 Issues 로 알려 주세요.
