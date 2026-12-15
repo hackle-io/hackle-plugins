@@ -14,9 +14,9 @@
       "description": "Use Hackle as an expert analyst and integration engineer - integrate the SDK or migrate from Amplitude and Braze, analyze A/B tests, charts and data reports, track active users and retention, measure CRM campaigns, and get daily or weekly briefs",
       "author": {
         "name": "Hackle",
-        "url": "https://www.hackle.io"
+        "url": "https://hackle.io"
       },
-      "homepage": "https://www.hackle.io",
+      "homepage": "https://hackle.io",
       "keywords": [
         "hackle",
         "analytics",

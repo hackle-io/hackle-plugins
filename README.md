@@ -1,6 +1,6 @@
 # Hackle Plugin for Claude
 
-Claude(웹·데스크탑 앱)와 Claude Code 에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
+Claude(웹·데스크탑 앱)와 Claude Code 에서 [Hackle](https://hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
 
 설치하면 두 가지가 함께 들어옵니다.
 
@@ -102,4 +102,4 @@ SDK 연동 스킬은 저장소의 코드를 읽고 고치므로 Claude Code 나 
 
 ## 문의
 
-[Hackle](https://www.hackle.io) 또는 이 저장소의 Issues 로 알려 주세요.
+[Hackle](https://hackle.io) 또는 이 저장소의 Issues 로 알려 주세요.
