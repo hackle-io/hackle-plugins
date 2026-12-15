@@ -1,6 +1,6 @@
 # Hackle Plugin for Claude
 
-Claude Code 와 Claude 데스크탑 앱에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
+Claude(웹·데스크탑 앱)와 Claude Code 에서 [Hackle](https://www.hackle.io) 을 데이터 분석가·연동 엔지니어처럼 쓸 수 있게 해 주는 플러그인입니다.
 
 설치하면 두 가지가 함께 들어옵니다.
 
@@ -9,7 +9,9 @@ Claude Code 와 Claude 데스크탑 앱에서 [Hackle](https://www.hackle.io) �
 
 ## 설치
 
-### Claude 데스크탑 앱
+### Claude 웹·데스크탑 앱
+
+[claude.ai](https://claude.ai) 와 데스크탑 앱에서 같은 방법으로 설치합니다.
 
 1. 왼쪽 사이드바에서 **Customize** 를 열고 **Plugins** 탭으로 갑니다.
 2. **Add → Add marketplace → Add from a repository** 를 누르고 `hackle-io/hackle-plugins` 를 입력합니다.
@@ -95,7 +97,7 @@ SDK 연동 스킬은 저장소의 코드를 읽고 고치므로 Claude Code 나 
 
 ## 요구 사항
 
-- [Claude Code](https://claude.com/claude-code) 또는 Claude 데스크탑 앱
+- Claude(웹·데스크탑 앱) 또는 [Claude Code](https://claude.com/claude-code)
 - Hackle 계정과 API 키
 
 ## 문의
