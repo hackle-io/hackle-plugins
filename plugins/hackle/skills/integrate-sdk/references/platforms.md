@@ -1,6 +1,6 @@
 # Hackle SDK platforms
 
-Documentation lives at `https://docs.hackle.io/`. Append `.md` to any page path to get Markdown, e.g. `https://docs.hackle.io/development-guide/android.md`. The full page index is `https://docs.hackle.io/llms.txt`.
+Documentation lives at `https://docs.hackle.io/`. Append `.md` to any page path to get Markdown, e.g. `https://docs.hackle.io/development-guide/android.md`. `https://docs.hackle.io/llms.txt` lists section index files (`llms/section-*.txt`); the page paths are in those.
 
 Read the platform page before writing code. Take versions from the package registry, not from this file.
 
@@ -32,7 +32,7 @@ A web app inside a native app's WebView needs the bridge described in the platfo
 
 ## Topic pages
 
-Each client platform has the same set of topic pages under its own path. Exact file names differ per platform; look them up in `llms.txt`.
+Each client platform has the same set of topic pages under its own path. Exact file names differ per platform; look them up in the section index files. Next.js has no topic pages of its own: use the React ones.
 
 | Topic | Path pattern |
 | --- | --- |
@@ -120,3 +120,10 @@ Notes:
 - `onReady(callback)`, `setUserProperty` and `setUserProperties` are deprecated. Use `onInitialized()` and `updateUserProperties`.
 - React and Next.js wrap the same client: `createInstance` plus `<HackleProvider hackleClient={...}>`, with hooks for use inside components.
 - The JavaScript SDK has no web push. Push is available on Android, iOS, React Native and Flutter.
+
+## Known errors in the docs
+
+Follow the SDK, not the page, where they disagree:
+
+- Some React pages import from `@hackle/react-sdk`. The package is `@hackler/react-sdk`.
+- The consent status table lists `SUBSCRIPTION` / `UNSUBSCRIPTION`. The SDK values are `SUBSCRIBED` / `UNSUBSCRIBED`, as the code examples on the same page use.

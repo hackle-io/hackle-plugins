@@ -25,11 +25,11 @@ purchase,결제 완료,결제 승인 응답을 받은 직후,결제 총액,order
 ## `properties.csv`
 
 ```csv
-scope,property_key,type,example,description,personal_data
-add_to_cart,product_id,string,p1,상품 ID,no
-add_to_cart,category,string,audio,상품 카테고리,no
-purchase,order_id,string,20261215-0042,주문 번호. 숫자 ID도 문자열로 보낸다,no
-user,grade,string,VIP,회원 등급,no
+scope,property_key,type,example,description,personal_data,status
+add_to_cart,product_id,string,p1,상품 ID,no,proposed
+add_to_cart,category,string,audio,상품 카테고리,no,proposed
+purchase,order_id,string,20261215-0042,주문 번호. 숫자 ID도 문자열로 보낸다,no,proposed
+user,grade,string,VIP,회원 등급,no,proposed
 ```
 
 | Column | Content |
@@ -40,6 +40,7 @@ user,grade,string,VIP,회원 등급,no
 | `example` | A realistic value |
 | `description` | What it means |
 | `personal_data` | `yes` for anything that identifies a person (email, phone, name, address). Those rows need the user's explicit decision before they are sent |
+| `status` | As in `events.csv` |
 
 A property used by several events gets one row per event, so each event's definition can be read on its own.
 
