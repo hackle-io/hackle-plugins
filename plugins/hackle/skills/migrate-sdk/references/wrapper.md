@@ -30,7 +30,7 @@ Examples to start from, in this skill's `examples/` folder:
 | `android/HackleAttributionBridge.kt`, `ios/HackleAttributionBridge.swift` | Hackle initialization with AppsFlyer / Airbridge, and login / logout for all SDKs (`references/app.md`) |
 | `ios/PushDelegate.swift` | iOS notification handling shared by Hackle and Braze (`references/app.md`) |
 
-Verification status: `web/` passes `tsc --strict` with `@hackler/javascript-sdk` 12.2.2 and the current Amplitude and Braze browser SDK types; it has not been run in a browser. The Kotlin and Swift files were checked against the Hackle SDK method signatures only and have not been compiled. Build the code you write from them and say so in the report.
+Verification status: `web/` passes `tsc --strict` with `@hackler/javascript-sdk` 12.2.2 and the current Amplitude and Braze browser SDK types; it has not been run in a browser. The Hackle calls in the Kotlin and Swift files match the public Hackle Android, iOS and Java SDK sources; the files have not been compiled, and the Amplitude, Braze, AppsFlyer and Airbridge calls in them were not checked against those SDKs. Build the code you write from them and say so in the report.
 
 Write the mapping file from the reviewed CSVs; do not edit it by hand separately from the CSVs.
 

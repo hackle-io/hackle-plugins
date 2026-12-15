@@ -12,8 +12,7 @@ Respond in the user's language.
 ## Before anything else
 
 - AI coding tools send source code to their provider. If the user has not said their company allows it, mention it once.
-- **Secrets never enter the chat or the code.** SDK keys, the Hackle Admin API key and the Amplitude REST API key go into environment variables or config files that the user fills in. Leave named placeholders.
-- Calls to the Hackle Admin API (event registration) are run by the user, not by you.
+- **Secrets never enter the chat or the code.** SDK keys and the Amplitude REST API key go into environment variables or config files that the user fills in. Leave named placeholders.
 
 ## Principles
 
@@ -27,7 +26,7 @@ Respond in the user's language.
 
 | Phase | Typical length | Output | Reference |
 | --- | --- | --- | --- |
-| 1. Move the tracking plan | 1 week | `events.csv` and `properties.csv`: every event and property mapped to a Hackle key | `references/mapping.md` |
+| 1. Move the tracking plan | 1 week | `events.csv` and `properties.csv`: every event and property mapped to a Hackle key | `references/mapping.md` + the vendor reference |
 | 2. Install the wrapper | 1-2 weeks | `hackle-migration/` wrapper, call sites switched, apps wired (WebView, MMP, push) | `references/wrapper.md`, `references/app.md` |
 | 3. Parallel run and verify | 2 weeks | Counts compared, Braze campaigns moved to Hackle | `references/cutover.md` |
 | 4. Cut over and clean up | 1 week | Old SDKs switched off by flag, then removed | `references/cutover.md` |
@@ -70,7 +69,7 @@ At the end of every session, state:
 
 - The phase and which checklist items are done
 - What was verified and how (build, test, grep counts), and what was not
-- What the user has to do next, outside the code (dashboard, Admin API calls, release, flag changes)
+- What the user has to do next, outside the code (dashboard, release, flag changes)
 
 ## Phase checklists
 
@@ -78,12 +77,12 @@ A phase is done when every item is true.
 
 **1. Mapping**
 
-- [ ] Every Amplitude and Braze call on web, Android and iOS (submodules included) is in the mapping. The send-call grep count equals the number of `locations`, and any difference is explained in `note`. Calls through shared helpers and constant or enum event names are included.
+- [ ] Every Amplitude and Braze call on web, Android and iOS (submodules included) is in the mapping. The send-call grep lines equal the direct `locations` plus one per shared helper, and any other difference is explained in `note`. Calls through shared helpers and constant or enum event names are included.
 - [ ] Every `hackle_key` passes the event key regex and the 128-character limit.
 - [ ] Every renamed key has its original name recorded as the alias.
 - [ ] One behavior is one row; an event that existed in only one tool leaves the other column empty.
 - [ ] Objects, Korean keys, long strings and large numbers each have a conversion rule.
-- [ ] The user has registered the events and descriptions with the Admin API.
+- [ ] The user has approved both files and has the list of aliases and descriptions to set.
 
 **2. Install**
 
@@ -120,6 +119,6 @@ A phase is done when every item is true.
 
 ## Limits
 
-- The Hackle MCP cannot create feature flags, register events or show received events. The user does these in the dashboard or with the Admin API; give them the exact list.
+- The Hackle MCP cannot create feature flags, set event aliases or show received events. The user does these in the dashboard; give them the exact list.
 - Campaigns, segments and experiments are rebuilt in Hackle by hand. Existing A/B test keys can be read with `experiment-list`, cohorts with `cohort-list`.
 - When the user needs something the MCP cannot do, offer to send it to the Hackle team with `feedback-submit`.

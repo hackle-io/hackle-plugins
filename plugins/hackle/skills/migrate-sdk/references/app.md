@@ -43,6 +43,6 @@ Examples: `examples/android/HackleAttributionBridge.kt`, `examples/ios/HackleAtt
 - Push links: connect them to the app's existing deep link router with `HackleDelegate` (SDK 4.4.0 or later). Do not change the existing deep link code.
 - If Braze push automation (`configuration.push.automation`) is on, Braze handles its own notifications and these delegate methods are not called for them: leave out the Braze lines and add only the Hackle handling. The automation handles only Braze notifications, so it does not conflict with Hackle.
 
-Example: `examples/ios/PushDelegate.swift`. The Hackle methods were checked against the Hackle iOS SDK source, the Braze ones against Braze's manual push handling docs. Check the push token call against the iOS push page of the Hackle docs for the SDK version in use.
+Example: `examples/ios/PushDelegate.swift`. The Hackle methods were checked against the Hackle iOS SDK source, the Braze ones against Braze's manual push handling docs. For the push token, the iOS push docs show `Hackle.app()?.setPushToken(deviceToken)`; the example uses the static `Hackle.setPushToken(deviceToken)`, which the SDK also provides and which keeps the token even when it arrives before Hackle initialization finishes.
 
 The FCM project and APNs key must be registered in the Hackle dashboard by the user.

@@ -88,7 +88,7 @@ Every user starts as `UNKNOWN` in Hackle. Set the status from the service's own 
 | --- | --- |
 | Android: `BrazeFirebaseMessagingService` in the manifest, `com_braze_firebase_cloud_messaging_*` config | Firebase Cloud Messaging set up in the app; the Hackle SDK collects the token after initialization. Remove the Braze service entry. If the app has its own `FirebaseMessagingService`, do not guess how it coexists with Hackle's push handling: the Android push page does not cover it, so raise it with the user |
 | Android: notification icon and channel in `braze.xml` | `io_hackle_android_default_notification_*` metadata in the manifest |
-| iOS: `braze.notifications.register(deviceToken:)` | Pass the token to Hackle as well in `didRegisterForRemoteNotificationsWithDeviceToken`; see `examples/ios/PushDelegate.swift` and check the call against the iOS push page |
+| iOS: `braze.notifications.register(deviceToken:)` | Pass the token to Hackle as well in `didRegisterForRemoteNotificationsWithDeviceToken`; `Hackle.setPushToken(deviceToken)` (works before initialization finishes), as in `examples/ios/PushDelegate.swift` |
 | iOS: Braze notification delegate handling | Hackle first, then Braze, in the same delegate methods: `references/app.md` |
 | iOS: `BrazeNotificationService` extension (rich push) | Hackle's rich push extension; see the iOS rich push page |
 | Push deep links | See the platform's deep link page |
