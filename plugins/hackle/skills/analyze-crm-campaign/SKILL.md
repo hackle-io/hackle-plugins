@@ -15,16 +15,17 @@ Respond in the user's language and show the Korean `*Label` fields instead of ra
 | --- | --- | --- | --- | --- | --- |
 | Push | `push-message-list` | `push-message-detail` | `push-message-statistics` | yes | no |
 | In-app | `in-app-message-list` | `in-app-message-detail` | `in-app-message-statistics` | yes | no |
-| Kakao | `kakao-message-list` | `kakao-message-detail` | `kakao-message-statistics` | no | yes |
-| Text (SMS) | `text-message-list` | `text-message-detail` | `text-message-statistics` | no | yes |
+| Kakao | `kakao-message-list` | `kakao-message-detail` | `kakao-message-statistics` | with link tracking | yes |
+| Text (SMS) | `text-message-list` | `text-message-detail` | `text-message-statistics` | with link tracking | yes |
 
 ## Rules for reading statistics
 
 These decide whether the analysis is right. Apply all of them.
 
 1. **Null is not zero.** A metric listed in `unsupportedMetrics` is not measured for that channel. Write "not measured", never 0.
+   Kakao and text collect clicks only when link tracking is configured. When `click.count` is 0, check `linkPolicy` in the detail tool (`kakaoMessageExecution.linkPolicy`, `textMessageExecution.linkPolicy`). If it is null, clicks and conversions were not measured for that campaign, so write "not measured" for both.
 2. **Rates are fractions.** `rates.sentRate`, `rates.clickRate` and `rates.conversionRate` are 0 to 1. Show them as percentages.
-3. **Conversion rate has two different denominators.** Push and in-app: conversions / clicks. Kakao and text: conversions / successful sends. Never rank, average or compare conversion rates across these two groups. Compare conversion counts and revenue instead, and state the denominator next to every conversion rate.
+3. **Conversion rate has two different denominators.** Push and in-app: conversions / clicks. Kakao and text: conversions / successful sends, even though they also have clicks. Never rank, average or compare conversion rates across these two groups. Compare conversion counts and revenue instead, and state the denominator next to every conversion rate.
 4. **Name the conversion.** Every statistics response includes `conversionContext`. State the conversion event (`event.eventKey`) and the attribution window with the numbers. The same rate means something different for a purchase than for a survey completion.
 5. **`valuePerConversion` is send cost per conversion** (`cash.amount / conversion.count`). It exists for Kakao and text only.
 6. Counts are event counts, not unique users, and match the Hackle dashboard.
@@ -56,7 +57,7 @@ Statistics need `timeRange` with `startDateTime` and `endDateTime` in ISO 8601 *
    - `campaignType`: `PUSH_MESSAGE`, `IN_APP_MESSAGE`, `KAKAO_MESSAGE` or `TEXT_MESSAGE`
    - `timeRange`: as in Step 2
    - `conversionSeconds`: the `windowSeconds` from the context
-   - `attributionType`: `DIRECT` (click-based) for push and in-app. `INDIRECT` is the only allowed value for Kakao and text.
+   - `attributionType`: `DIRECT` (click-based) for push and in-app. `INDIRECT` is the only allowed value for Kakao and text; their clicks are still in `performance.click`.
    - `steps`: one step built from the context's conversion event - its `eventType` and `eventKey`, plus a `key` and a readable `alias`
 
 ### Step 4: Present
