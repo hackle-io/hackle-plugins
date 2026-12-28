@@ -1,15 +1,17 @@
 #!/usr/bin/env python3
 """Convert a Hackle tracking plan between CSV (the repository's copy) and XLSX (for review).
 
-Standard library only, Python 3.8+.
+Standard library only, Python 3.9+.
 
   tracking_plan.py export <plan_dir> [-o plan.xlsx]
-      Read <plan_dir>/events.csv and properties.csv, write an .xlsx with an `events` and a
-      `properties` sheet: header row frozen, column widths, dropdowns for the fixed-value columns.
+      Read <plan_dir>/events.csv and properties.csv, write an .xlsx in Hackle's taxonomy template
+      layout: an `이벤트` sheet with each event followed by its properties (and the user and CRM
+      properties that event updates), and a `사용자` sheet with the user identifiers, user properties
+      and CRM properties and when each is set. Header row frozen, dropdowns for fixed values.
 
   tracking_plan.py import <plan.xlsx> <plan_dir>
       Read the reviewed .xlsx, print what changed against the CSV files, and rewrite them.
-      Exits 2 without writing when a sheet or a required column is missing.
+      Exits 2 without writing when a sheet or a required column is missing, or a key is repeated.
 
   tracking_plan.py bom <plan_dir>
       Add a UTF-8 BOM to the CSV files so Excel opens Korean text correctly (fallback when the
@@ -28,29 +30,58 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from xml.sax.saxutils import escape
 
-SHEETS = {
-    "events": {
-        "file": "events.csv",
-        "columns": ["event_key", "description", "trigger", "value", "properties", "location", "source", "status"],
-        "key": ["event_key"],
-        "widths": [24, 28, 48, 18, 40, 44, 22, 14],
-    },
-    "properties": {
-        "file": "properties.csv",
-        "columns": ["scope", "property_key", "type", "example", "description", "personal_data", "status"],
-        "key": ["scope", "property_key"],
-        "widths": [24, 24, 12, 24, 40, 14, 14],
-    },
-}
+EVENT_COLUMNS = ["event_key", "screen", "description", "trigger", "value", "properties", "location", "source", "status"]
+PROPERTY_COLUMNS = ["scope", "property_key", "type", "example", "description", "trigger", "personal_data", "status"]
+CSV_FILES = {"events": ("events.csv", EVENT_COLUMNS, ["event_key"]), "properties": ("properties.csv", PROPERTY_COLUMNS, ["scope", "property_key"])}
+
+EVENT_PROPERTY = "Event Property"
+USER_IDENTIFIER = "User Identifier"
+USER_PROPERTY = "User Property"
+CRM = "CRM"
+USER_SCOPES = {"user", "identifier", "crm"}
+
+# Review sheet columns: (header, which row fills it, CSV field). "kind" is derived, not a CSV field.
+EVENT_SHEET = "이벤트"
+EVENT_SHEET_COLUMNS = [
+    ("화면", "event", "screen", 22),
+    ("이벤트 키", "event", "event_key", 26),
+    ("이벤트 설명", "event", "description", 28),
+    ("트리거", "event", "trigger", 40),
+    ("value", "event", "value", 14),
+    ("속성 유형", "property", "kind", 16),
+    ("속성 이름", "property", "property_key", 22),
+    ("속성 설명", "property", "description", 34),
+    ("타입", "property", "type", 10),
+    ("예시 값", "property", "example", 20),
+    ("개인정보", "property", "personal_data", 10),
+    ("상태", "both", "status", 13),
+    ("코드 위치", "event", "location", 40),
+    ("출처", "event", "source", 18),
+]
+USER_SHEET = "사용자"
+USER_SHEET_COLUMNS = [
+    ("유형", "kind", 16),
+    ("이름", "property_key", 22),
+    ("설명", "description", 34),
+    ("수집 시점", "trigger", 36),
+    ("타입", "type", 10),
+    ("예시 값", "example", 20),
+    ("개인정보", "personal_data", 10),
+    ("상태", "status", 13),
+]
 DROPDOWNS = {
-    "status": ["proposed", "approved", "implemented"],
-    "type": ["string", "number", "boolean", "array"],
-    "personal_data": ["no", "yes"],
+    "상태": ["proposed", "approved", "implemented", "excluded"],
+    "타입": ["string", "number", "boolean", "array"],
+    "개인정보": ["no", "yes"],
+    "속성 유형": [EVENT_PROPERTY, USER_IDENTIFIER, USER_PROPERTY, CRM],
+    "유형": [USER_IDENTIFIER, USER_PROPERTY, CRM],
 }
+MIRROR_NOTE = " (사용자 탭에서 수정)"
 MAX_ROWS = 1000  # rows covered by the dropdowns
-BOM = "﻿"
+BOM = "\ufeff"
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+HEADER_STYLE, EVENT_STYLE, PLAIN_STYLE = 1, 2, 0
 
 
 class PlanError(Exception):
@@ -81,6 +112,102 @@ def write_csv(path: Path, columns: list[str], rows: list[dict[str, str]], style:
     path.write_bytes(text.encode("utf-8"))
 
 
+def split_list(value: str) -> list[str]:
+    return [v.strip() for v in re.split(r"[;,]", value) if v.strip()]
+
+
+def extras(header: list[str], known: list[str]) -> list[str]:
+    return [h for h in header if h and h not in known]
+
+
+# ---------- plan <-> review rows ----------
+
+def user_kind(row: dict[str, str]) -> str:
+    if row.get("scope") == "crm":
+        return CRM
+    if row.get("scope") == "identifier" or row.get("property_key", "").startswith("$"):
+        return USER_IDENTIFIER
+    return USER_PROPERTY
+
+
+def event_property_rows(event: dict[str, str], by_scope: dict[str, list[dict[str, str]]]) -> list[dict[str, str]]:
+    """The event's properties in the order its `properties` column lists them, then any others."""
+    own = {r["property_key"]: r for r in by_scope.get(event["event_key"], [])}
+    order = split_list(event.get("properties", ""))
+    order += [k for k in own if k not in order]
+    return [own.get(k, {"scope": event["event_key"], "property_key": k}) for k in order]
+
+
+def mirrors_for(event_key: str, user_rows: list[dict[str, str]]) -> list[dict[str, str]]:
+    """User and CRM properties whose `trigger` names this event: shown under it, edited in 사용자."""
+    return [r for r in user_rows if event_key in re.findall(r"[\w$.{}-]+", r.get("trigger", ""))]
+
+
+def review_event_rows(events, properties, extra_columns):
+    by_scope: dict[str, list[dict[str, str]]] = {}
+    for p in properties:
+        by_scope.setdefault(p["scope"], []).append(p)
+    user_rows = [p for p in properties if p["scope"] in USER_SCOPES]
+    rows = []
+    for event in events:
+        rows.append(("event", {h: event.get(f, "") for h, w, f, _ in EVENT_SHEET_COLUMNS if w != "property"} | {c: event.get(c, "") for c in extra_columns}))
+        for prop in event_property_rows(event, by_scope):
+            cells = {h: prop.get(f, "") for h, w, f, _ in EVENT_SHEET_COLUMNS if w != "event" and f != "kind"}
+            rows.append(("property", cells | {"속성 유형": EVENT_PROPERTY} | {c: prop.get(c, "") for c in extra_columns}))
+        for user in mirrors_for(event["event_key"], user_rows):
+            cells = {h: user.get(f, "") for h, w, f, _ in EVENT_SHEET_COLUMNS if w != "event" and f != "kind"}
+            cells["속성 설명"] = user.get("description", "") + MIRROR_NOTE
+            rows.append(("property", cells | {"속성 유형": user_kind(user)}))
+    return rows
+
+
+def review_user_rows(properties, extra_columns):
+    rows = []
+    for p in properties:
+        if p["scope"] in USER_SCOPES:
+            cells = {h: p.get(f, "") for h, f, _ in USER_SHEET_COLUMNS if f != "kind"} | {"유형": user_kind(p)}
+            rows.append(("plain", cells | {c: p.get(c, "") for c in extra_columns}))
+    return rows
+
+
+def scope_of(kind: str, name: str) -> str:
+    if kind == CRM:
+        return "crm"
+    if kind == USER_IDENTIFIER and not name.startswith("$"):
+        return "identifier"  # a custom identifier such as workspaceId
+    return "user"
+
+
+def plan_from_review(event_grid, user_grid):
+    """Rebuild (events, properties) CSV rows from the two review sheets."""
+    events, event_props, user_props = [], [], []
+    current = None
+    for row in event_grid:
+        if row.get("이벤트 키"):
+            current = {f: row.get(h, "") for h, w, f, _ in EVENT_SHEET_COLUMNS if w != "property"}
+            current["properties"] = ""
+            current["_extra"] = row
+            events.append(current)
+            continue
+        if row.get("속성 유형", EVENT_PROPERTY) not in ("", EVENT_PROPERTY) or not row.get("속성 이름"):
+            continue  # a user/CRM mirror, edited in the 사용자 sheet
+        if current is None:
+            raise PlanError(f"sheet '{EVENT_SHEET}': property '{row.get('속성 이름')}' comes before any event")
+        prop = {f: row.get(h, "") for h, w, f, _ in EVENT_SHEET_COLUMNS if w != "event" and f != "kind"}
+        prop["scope"] = current["event_key"]
+        prop["_extra"] = row
+        event_props.append(prop)
+        current["properties"] = ";".join(filter(None, [current["properties"], prop["property_key"]]))
+    for row in user_grid:
+        if not row.get("이름"):
+            continue
+        prop = {f: row.get(h, "") for h, f, _ in USER_SHEET_COLUMNS if f != "kind"}
+        prop["scope"] = scope_of(row.get("유형", ""), prop["property_key"])
+        prop["_extra"] = row
+        user_props.append(prop)
+    return events, event_props + user_props
+
+
 # ---------- XLSX writing ----------
 
 def col_letter(index: int) -> str:
@@ -92,26 +219,25 @@ def col_letter(index: int) -> str:
     return letters
 
 
-def cell_xml(ref: str, value: str, style: bool) -> str:
+def cell_xml(ref: str, value: str, style: int) -> str:
     # Every value is written as text so Excel keeps IDs and long numbers exactly.
-    attr = ' s="1"' if style else ""
+    attr = f' s="{style}"' if style else ""
     return f'<c r="{ref}" t="inlineStr"{attr}><is><t xml:space="preserve">{escape(value)}</t></is></c>'
 
 
-def sheet_xml(columns: list[str], rows: list[dict[str, str]], widths: list[int]) -> str:
+def sheet_xml(headers: list[str], rows: list[tuple[str, dict[str, str]]], widths: list[int]) -> str:
     cols = "".join(f'<col min="{i + 1}" max="{i + 1}" width="{w}" customWidth="1"/>' for i, w in enumerate(widths))
-    lines = [f'<row r="1">' + "".join(cell_xml(f"{col_letter(i)}1", c, True) for i, c in enumerate(columns)) + "</row>"]
-    for n, row in enumerate(rows, start=2):
-        cells = "".join(cell_xml(f"{col_letter(i)}{n}", row.get(c, ""), False) for i, c in enumerate(columns))
-        lines.append(f'<row r="{n}">{cells}</row>')
+    lines = ['<row r="1">' + "".join(cell_xml(f"{col_letter(i)}1", h, HEADER_STYLE) for i, h in enumerate(headers)) + "</row>"]
+    for n, (kind, cells) in enumerate(rows, start=2):
+        style = EVENT_STYLE if kind == "event" else PLAIN_STYLE
+        lines.append(f'<row r="{n}">' + "".join(cell_xml(f"{col_letter(i)}{n}", cells.get(h, ""), style) for i, h in enumerate(headers)) + "</row>")
     validations = []
-    for i, c in enumerate(columns):
-        if c in DROPDOWNS:
+    for i, h in enumerate(headers):
+        if h in DROPDOWNS:
             letter = col_letter(i)
-            options = ",".join(DROPDOWNS[c])
             validations.append(
                 f'<dataValidation type="list" allowBlank="1" showErrorMessage="1" sqref="{letter}2:{letter}{MAX_ROWS}">'
-                f'<formula1>"{options}"</formula1></dataValidation>'
+                f'<formula1>"{",".join(DROPDOWNS[h])}"</formula1></dataValidation>'
             )
     dv = f'<dataValidations count="{len(validations)}">{"".join(validations)}</dataValidations>' if validations else ""
     return (
@@ -145,7 +271,7 @@ STATIC_PARTS = {
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" '
         'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">'
-        '<sheets><sheet name="events" sheetId="1" r:id="rId1"/><sheet name="properties" sheetId="2" r:id="rId2"/></sheets>'
+        f'<sheets><sheet name="{EVENT_SHEET}" sheetId="1" r:id="rId1"/><sheet name="{USER_SHEET}" sheetId="2" r:id="rId2"/></sheets>'
         "</workbook>"
     ),
     "xl/_rels/workbook.xml.rels": (
@@ -160,28 +286,43 @@ STATIC_PARTS = {
         '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
         '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
         '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts>'
-        '<fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
-        '<fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/></patternFill></fill></fills>'
+        '<fills count="4"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill>'
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFE8EEF7"/></patternFill></fill>'
+        '<fill><patternFill patternType="solid"><fgColor rgb="FFF3F3F3"/></patternFill></fill></fills>'
         '<borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders>'
         '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>'
-        '<cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
-        '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
+        '<cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'
+        '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/>'
+        '<xf numFmtId="0" fontId="1" fillId="3" borderId="0" xfId="0" applyFont="1" applyFill="1"/></cellXfs>'
         '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles>'
         "</styleSheet>"
     ),
 }
 
 
-def export_xlsx(plan_dir: Path, out_path: Path) -> None:
-    parts = dict(STATIC_PARTS)
-    for n, (name, spec) in enumerate(SHEETS.items(), start=1):
-        path = plan_dir / spec["file"]
+def load_plan(plan_dir: Path):
+    loaded = {}
+    for name, (file, _, _) in CSV_FILES.items():
+        path = plan_dir / file
         if not path.exists():
             raise PlanError(f"{path} not found")
-        header, rows, _ = read_csv(path)
-        columns = spec["columns"] + [h for h in header if h not in spec["columns"]]
-        widths = spec["widths"] + [20] * (len(columns) - len(spec["widths"]))
-        parts[f"xl/worksheets/sheet{n}.xml"] = sheet_xml(columns, rows, widths)
+        loaded[name] = read_csv(path)
+    return loaded
+
+
+def export_xlsx(plan_dir: Path, out_path: Path) -> None:
+    plan = load_plan(plan_dir)
+    ev_header, events, _ = plan["events"]
+    pr_header, properties, _ = plan["properties"]
+    event_extra = extras(ev_header, EVENT_COLUMNS)
+    prop_extra = [c for c in extras(pr_header, PROPERTY_COLUMNS) if c not in event_extra]
+    event_headers = [h for h, *_ in EVENT_SHEET_COLUMNS] + event_extra + prop_extra
+    event_widths = [w for *_, w in EVENT_SHEET_COLUMNS] + [20] * (len(event_extra) + len(prop_extra))
+    user_headers = [h for h, *_ in USER_SHEET_COLUMNS] + extras(pr_header, PROPERTY_COLUMNS)
+    user_widths = [w for *_, w in USER_SHEET_COLUMNS] + [20] * len(extras(pr_header, PROPERTY_COLUMNS))
+    parts = dict(STATIC_PARTS)
+    parts["xl/worksheets/sheet1.xml"] = sheet_xml(event_headers, review_event_rows(events, properties, event_extra + prop_extra), event_widths)
+    parts["xl/worksheets/sheet2.xml"] = sheet_xml(user_headers, review_user_rows(properties, extras(pr_header, PROPERTY_COLUMNS)), user_widths)
     with zipfile.ZipFile(out_path, "w", zipfile.ZIP_DEFLATED) as zf:
         for name, data in parts.items():
             zf.writestr(name, data)
@@ -208,7 +349,7 @@ def sheet_paths(zf: zipfile.ZipFile) -> dict[str, str]:
     paths = {}
     for sheet in wb.find("m:sheets", NS):
         target = targets[sheet.get(f"{{{REL_NS}}}id")].lstrip("/")
-        paths[sheet.get("name").strip().lower()] = target if target.startswith("xl/") else f"xl/{target}"
+        paths[sheet.get("name").strip()] = target if target.startswith("xl/") else f"xl/{target}"
     return paths
 
 
@@ -264,15 +405,16 @@ def read_sheet(zf: zipfile.ZipFile, path: str, strings: list[str]) -> tuple[list
 
 
 def read_xlsx(xlsx_path: Path) -> dict[str, tuple[list[str], list[dict[str, str]]]]:
+    required = {EVENT_SHEET: [h for h, *_ in EVENT_SHEET_COLUMNS], USER_SHEET: [h for h, *_ in USER_SHEET_COLUMNS]}
     with zipfile.ZipFile(xlsx_path) as zf:
         strings = shared_strings(zf)
         paths = sheet_paths(zf)
         result = {}
-        for name, spec in SHEETS.items():
+        for name, columns in required.items():
             if name not in paths:
                 raise PlanError(f"sheet '{name}' not found in {xlsx_path} (sheets: {', '.join(paths)})")
             header, rows = read_sheet(zf, paths[name], strings)
-            missing = [c for c in spec["columns"] if c not in header]
+            missing = [c for c in columns if c not in header]
             if missing:
                 raise PlanError(f"sheet '{name}' is missing column(s): {', '.join(missing)}")
             result[name] = (header, rows)
@@ -311,23 +453,38 @@ def duplicate_keys(rows: list[dict[str, str]], key_columns: list[str]) -> list[t
     return dupes
 
 
+def sheet_extras(header: list[str], sheet_columns: list[str]) -> list[str]:
+    return [h for h in header if h and h not in sheet_columns]
+
+
 def import_xlsx(xlsx_path: Path, plan_dir: Path) -> str:
     sheets = read_xlsx(xlsx_path)
-    report = []
-    for name, spec in SHEETS.items():
-        header, rows = sheets[name]
-        dupes = duplicate_keys(rows, spec["key"])
+    ev_header, ev_grid = sheets[EVENT_SHEET]
+    us_header, us_grid = sheets[USER_SHEET]
+    events, properties = plan_from_review(ev_grid, us_grid)
+    reviewer_columns = sheet_extras(ev_header, [h for h, *_ in EVENT_SHEET_COLUMNS])
+    reviewer_columns += [c for c in sheet_extras(us_header, [h for h, *_ in USER_SHEET_COLUMNS]) if c not in reviewer_columns]
+    for row in events + properties:
+        source = row.pop("_extra")
+        row.update({c: source.get(c, "") for c in reviewer_columns if c in source})
+    new = {"events": events, "properties": properties}
+    report, writes = [], []
+    for name, (file, columns, key) in CSV_FILES.items():
+        dupes = duplicate_keys(new[name], key)
         if dupes:
-            raise PlanError(f"sheet '{name}' has duplicate rows for: {', '.join('/'.join(k) for k in dupes)}")
-        path = plan_dir / spec["file"]
+            raise PlanError(f"{name} has duplicate rows for: {', '.join('/'.join(k) for k in dupes)}")
+        path = plan_dir / file
         if path.exists():
-            _, old_rows, style = read_csv(path)
+            old_header, old_rows, style = read_csv(path)
         else:
-            old_rows, style = [], {"bom": False, "newline": "\n"}
-        columns = spec["columns"] + [h for h in header if h and h not in spec["columns"]]
-        added, removed, changed = diff_rows(old_rows, rows, spec["key"], columns)
-        report.append(format_report(name, added, removed, changed))
-        write_csv(path, columns, rows, style)
+            old_header, old_rows, style = [], [], {"bom": False, "newline": "\n"}
+        keep = [c for c in extras(old_header, columns) if any(c in r for r in new[name])]
+        added = [c for c in reviewer_columns if c not in keep and any(r.get(c) for r in new[name])]
+        out_columns = columns + keep + added
+        report.append(format_report(name, *diff_rows(old_rows, new[name], key, out_columns)))
+        writes.append((path, out_columns, new[name], style))
+    for args in writes:  # write only after every check passed
+        write_csv(*args)
     return "\n".join(report)
 
 
@@ -342,8 +499,8 @@ def format_report(name: str, added: list, removed: list, changed: list) -> str:
 
 
 def add_bom(plan_dir: Path) -> None:
-    for spec in SHEETS.values():
-        path = plan_dir / spec["file"]
+    for file, _, _ in CSV_FILES.values():
+        path = plan_dir / file
         raw = path.read_bytes()
         if not raw.startswith(BOM.encode("utf-8")):
             path.write_bytes(BOM.encode("utf-8") + raw)
