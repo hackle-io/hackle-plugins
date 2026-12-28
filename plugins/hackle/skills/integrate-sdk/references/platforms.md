@@ -70,56 +70,25 @@ Cross-platform background:
 | CRM properties | Phone number and consent status. Stored on the server only, and not cleared by reset user or `clearAll`. They have their own unset functions. |
 | Consent status | `SUBSCRIBED`, `UNSUBSCRIBED`, `UNKNOWN` (default), set separately for marketing and information, per channel (push, Kakao, SMS). |
 
-## JavaScript reference (browser)
+## Platform notes
 
-Checked against the SDK source. Other platforms use the same concepts with different syntax; read their pages.
+Pitfalls seen in real integrations that the docs pages do not stress. Read the section for the platform at hand; the docs page stays the API reference.
 
-```javascript
-import * as Hackle from "@hackler/javascript-sdk";
+### JavaScript (browser), React, Next.js
 
-// Initialize once. `debug: true` logs every SDK action to the console.
-const hackleClient = Hackle.createInstance(BROWSER_SDK_KEY, { debug: isDevelopment });
-await hackleClient.onInitialized();
-
-// Login / logout. These return a Promise; await them.
-await hackleClient.setUserId("member-142");
-await hackleClient.setUserId(undefined);
-
-// User properties
-const operations = new Hackle.PropertyOperationsBuilder()
-  .set("grade", "GOLD")
-  .setOnce("sign_up_date", "2026-01-15")
-  .increment("order_count", 1)
-  .build();
-await hackleClient.updateUserProperties(operations);
-
-// Event with a summable value and properties
-hackleClient.track({
-  key: "purchase",
-  value: 32000,
-  properties: { pay_method: "CARD", item_count: 2 },
-});
-
-// Manual page tracking for single-page apps
-hackleClient.setCurrentPage({ pageName: "Product Detail" });
-
-// CRM: phone number and consent
-hackleClient.setPhoneNumber("+821012341234");
-const subscriptions = new Hackle.HackleSubscriptionOperationsBuilder()
-  .marketing(Hackle.HackleSubscriptionStatus.SUBSCRIBED)
-  .information(Hackle.HackleSubscriptionStatus.SUBSCRIBED)
-  .build();
-hackleClient.updatePushSubscriptions(subscriptions); // also updateKakaoSubscriptions, updateSmsSubscriptions
-
-// Tracking opt-out
-hackleClient.setOptOutTracking(true);
-```
-
-Notes:
-
-- `onReady(callback)`, `setUserProperty` and `setUserProperties` are deprecated. Use `onInitialized()` and `updateUserProperties`.
-- React and Next.js wrap the same client: `createInstance` plus `<HackleProvider hackleClient={...}>`, with hooks for use inside components.
+- Wait with `onInitialized()` (`onReady` is deprecated). Calls made from code outside any React provider, such as an existing tracking wrapper, are chained after it in order, so the user ID is set before the events that follow.
+- Server-rendered frameworks (Next.js and similar): create the client in the browser only, behind `typeof window !== "undefined"`. A `"use client"` file is still rendered on the server, and a client created at module scope there starts a second SDK inside the server process. Keep the check even where the docs example omits it. A client created on the server on purpose (to evaluate remote config there) is different: leave it.
+- `HackleProvider` renders nothing until initialization finishes (up to a few seconds); with its SSR option it renders before initialization, so its hooks do not wait either. Add the provider when A/B tests or feature flags need its hooks; plain event tracking through a client module does not need it.
+- Page tracking: the SDK tracks route changes of history-based routers by default; manual page tracking on top counts each view twice. The page name is the document title read when the URL changes: when every route has the same title, or the framework sets the title after the URL changes (Next.js App Router does), turn off automatic route tracking and set the page name per route.
+- React effects: a child's effect runs before its parent's, so a view event from a child can be queued before a user ID restored in a provider's effect; restore it in a layout effect or before the first render. Strict mode runs effects twice in development: guard effect-based events so the debug log does not show each twice.
+- Next.js builds rewrite `tsconfig.json` and add `next-env.d.ts`; say so, so they are not mistaken for your edits.
 - The JavaScript SDK has no web push. Push is available on Android, iOS, React Native and Flutter.
+
+### React Native
+
+- An app that switches screens with state instead of a navigator gets no automatic screen views; screen names must be set by hand, or the funnel step needs its own event.
+- The SDK loads a native module on import, so Jest tests that import it need a module mock.
+- After adding the SDK, rebuild the native app (and run `pod install` on iOS).
 
 ## Known errors in the docs
 
