@@ -14,7 +14,7 @@ Check these against the platform pages before writing code: they change between 
 | iOS | Swift Package Manager only (CocoaPods distribution stopped). A CocoaPods project still adds Hackle through SPM |
 | WebView bridge | Android SDK 2.29.0 / iOS SDK 2.27.0 or later; JavaScript SDK 11.24.1 (11.25.1 on iOS) or later |
 | Automatic page views in WebViews | Android SDK 2.62.0 / iOS SDK 2.57.0 or later; JavaScript SDK 11.51.0 or later |
-| iOS push link handling | SDK 4.4.0 or later (`HackleDelegate`) |
+| Push and in-app message link handling (`HackleDelegate`) | Android SDK 4.4.0 / iOS SDK 4.4.0 or later |
 
 ## Where the wrapper lives
 
