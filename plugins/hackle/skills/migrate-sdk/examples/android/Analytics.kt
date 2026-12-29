@@ -9,7 +9,7 @@ object Analytics {
     // ② 포그라운드 전환(ProcessLifecycleOwner ON_START)
     // 앱 시작 직후에만 판단하면 초기화 전이라 off로 나올 수 있다
     fun refreshFlags() {
-        val hackle = HackleApp.getInstance()
+        val hackle = runCatching { HackleApp.getInstance() }.getOrNull() ?: return // 초기화 전에는 getInstance()가 예외를 던진다
         stopAmplitude = hackle.isFeatureOn(stopAmplitudeFlagId)
         stopBraze = hackle.isFeatureOn(stopBrazeFlagId)
     }
@@ -33,7 +33,7 @@ object Analytics {
         value?.let { builder.value(it) }
         hp.forEach { (k, v) -> builder.property(k, v) }
         if (dropped.isNotEmpty() && !stopAmplitude) builder.property("migration_dropped_keys", dropped)
-        HackleApp.getInstance().track(builder.build())
+        runCatching { HackleApp.getInstance().track(builder.build()) } // 초기화 전 호출로 앱이 죽지 않게 한다
     }
 
     // UTF-16 기준 1,024 유닛 이하, 서로게이트 쌍 보존

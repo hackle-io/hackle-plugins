@@ -86,7 +86,7 @@ Every user starts as `UNKNOWN` in Hackle. Set the status from the service's own 
 
 | Braze | Hackle |
 | --- | --- |
-| Android: `BrazeFirebaseMessagingService` in the manifest, `com_braze_firebase_cloud_messaging_*` config | Firebase Cloud Messaging set up in the app; the Hackle SDK collects the token after initialization and receives push through its own receiver, so an existing `FirebaseMessagingService` (Braze's or the app's own) stays as it is. Remove the Braze service entry only in the phase 4 cleanup: without it, Braze push stops during the parallel run |
+| Android: `BrazeFirebaseMessagingService` in the manifest, `com_braze_firebase_cloud_messaging_*` config | Firebase Cloud Messaging set up in the app; the Hackle SDK collects the token after initialization and receives push through its own receiver, so an existing `FirebaseMessagingService` (Braze's or the app's own) stays as it is. Hackle pushes reach that service too: if the app's own service shows a notification for every message, return early there when `Hackle.isHacklePushMessage(message.toIntent())` is true, or the notification shows twice. Remove the Braze service entry only in the phase 4 cleanup: without it, Braze push stops during the parallel run |
 | Android: notification icon and channel in `braze.xml` | `io_hackle_android_default_notification_*` metadata in the manifest |
 | iOS: `braze.notifications.register(deviceToken:)` | Pass the token to Hackle as well in `didRegisterForRemoteNotificationsWithDeviceToken`; `Hackle.setPushToken(deviceToken)` (works before initialization finishes), as in `examples/ios/PushDelegate.swift` |
 | iOS: Braze notification delegate handling | Hackle first, then Braze, in the same delegate methods: `references/app.md` |

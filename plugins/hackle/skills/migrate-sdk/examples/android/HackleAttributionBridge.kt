@@ -66,15 +66,16 @@ object HackleAttributionBridge {
         runCatching { AppsFlyerLib.getInstance().setCustomerUserId(userId) }
         runCatching { Airbridge.setUserID(userId) }
         // withHackle을 일부러 쓰지 않는다. setUserId는 초기화 완료 전에도 바로 적용되고,
-        // 대기열에 넣으면 그 사이의 track 이벤트가 바뀌기 전 사용자로 기록된다. start() 이후에 호출할 것
-        HackleApp.getInstance().setUserId(userId)
+        // 대기열에 넣으면 그 사이의 track 이벤트가 바뀌기 전 사용자로 기록된다.
+        // start() 전에는 getInstance()가 예외를 던지므로 runCatching으로 감싼다(호출은 무시된다)
+        runCatching { HackleApp.getInstance().setUserId(userId) }
     }
 
     fun onLogout() {
         runCatching { AppsFlyerLib.getInstance().setCustomerUserId(null) }
         runCatching { Airbridge.clearUser() }
         // onLogin과 같은 이유로 withHackle을 쓰지 않는다
-        HackleApp.getInstance().setUserId(null) // resetUser는 서버의 사용자 속성까지 지운다
+        runCatching { HackleApp.getInstance().setUserId(null) } // resetUser는 서버의 사용자 속성까지 지운다
     }
 
     // {source}_first_{key}는 처음 한 번만(setOnce), {source}_last_{key}는 매번(set)
