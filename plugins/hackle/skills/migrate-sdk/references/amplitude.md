@@ -33,7 +33,6 @@ Also search for `AMPLITUDE` in environment and config files.
 | `getDeviceId()`, `getUserId()` | `hackleClient.getUser().deviceId`, `.userId` | |
 | `getSessionId()` | `hackleClient.getSessionId()` | Sessions are automatic. Timeout is set with the `sessionPolicy` config |
 | `reset()` | `await hackleClient.setUserId(undefined)` | **Behavior differs.** Amplitude's `reset()` also issues a new device ID. Hackle's logout keeps the device ID, so the anonymous user stays the same device. Use `resetUser()` only if a brand-new anonymous user is required: it also clears the properties stored on the server |
-| `setOptOut(true)` | `hackleClient.setOptOutTracking(true)` | Or `optOutTracking: true` in the config |
 | `flush()` | No equivalent needed | |
 
 ### User properties

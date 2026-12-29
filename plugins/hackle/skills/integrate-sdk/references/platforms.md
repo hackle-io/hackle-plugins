@@ -44,7 +44,6 @@ Each client platform has the same set of topic pages under its own path. Exact f
 | A/B test, feature flag, remote config | `...-variation`, `...-feature-flag`, `...-remote-config` |
 | In-app messages | `development-guide/<platform>/in-app-message` |
 | Push messages (Android, iOS, React Native, Flutter) | `...push-message...` |
-| Opt-out | `...-optout` |
 | User explorer dev tool | `...-user-explorer` |
 
 Cross-platform background:

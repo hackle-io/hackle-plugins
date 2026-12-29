@@ -131,7 +131,6 @@ Ask which of these apply, and read the matching doc page for each:
 | **Push messages** | Android: Firebase Cloud Messaging in the app; the SDK collects the token itself. iOS: push capability, passing the APNs token to Hackle, notification handlers. Both need the dashboard registration from Step 2. |
 | **Kakao / SMS** | The user's phone number via the SDK's phone number function. E.164 format; +82 is assumed without a country code. |
 | **Marketing consent** | Set the push / Kakao / SMS subscription status (marketing and information separately) at each moment the plan's `crm` rows name: sign-up, login, and wherever the app records a consent change. New users are `UNKNOWN` until set. When consent is recorded on the server, not in this codebase, it is set from there with a server SDK or the HTTP API and a **Server** key; say so and leave it as a next step. |
-| **Opt-out** | Wire the SDK's opt-out setting to the app's tracking-consent choice. |
 
 Feature flag keys cannot be listed through the MCP. Ask the user for them.
 

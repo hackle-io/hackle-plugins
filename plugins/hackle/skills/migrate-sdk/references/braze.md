@@ -30,7 +30,6 @@ Also check: service workers (`service-worker.js` importing Braze), the iOS Notif
 | `braze.getUser().addAlias(name, label)` | `hackleClient.setUser({ userId, deviceId, identifiers: { label: name } })` | Additional identifiers are not merged into Hackle's unified ID. `setUser` overwrites the whole user, so pass the current user ID and device ID with it |
 | `braze.getDeviceId()` | `hackleClient.getUser().deviceId` | |
 | `braze.wipeData()` | `await hackleClient.resetUser()` | Also clears the properties stored on the server |
-| `braze.disableSDK()` / `enableSDK()` | `hackleClient.setOptOutTracking(true / false)` | |
 | `braze.requestImmediateDataFlush()` | No equivalent needed | |
 
 ### User attributes
