@@ -28,7 +28,7 @@ Read the platform page before writing code. Take versions from the package regis
 
 Check `next` and `react-native` before `react`: those projects also depend on `react`.
 
-A web app inside a native app's WebView needs the bridge described in the platform's webapp-integration page, not two independent SDKs.
+A web app inside a native app's WebView needs the bridge described in the platform's webapp-integration page, not two independent SDKs. Set the bridge and load the page after the app SDK has finished initializing.
 
 ## Topic pages
 
@@ -44,7 +44,6 @@ Each client platform has the same set of topic pages under its own path. Exact f
 | A/B test, feature flag, remote config | `...-variation`, `...-feature-flag`, `...-remote-config` |
 | In-app messages | `development-guide/<platform>/in-app-message` |
 | Push messages (Android, iOS, React Native, Flutter) | `...push-message...` |
-| Opt-out | `...-optout` |
 | User explorer dev tool | `...-user-explorer` |
 
 Cross-platform background:

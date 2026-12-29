@@ -70,7 +70,7 @@ Limits to check against the existing attributes: 128 user properties, names up t
 
 | Amplitude | Hackle |
 | --- | --- |
-| Page views (`defaultTracking.pageViews`, autocapture) | `$page_view` and `$engagement` are automatic. Single-page apps: `hackleClient.setCurrentPage({ pageName })` on route change |
+| Page views (`defaultTracking.pageViews`, autocapture) | `$page_view` and `$engagement` are automatic. Route changes of history-based routers are tracked too. To set page names by hand with `hackleClient.setCurrentPage({ pageName })`, turn off `automaticRouteTracking` in the config, or each view is counted twice |
 | Sessions | `$session_start`, `$session_end` are automatic |
 | App lifecycle (mobile) | `$app_install`, `$app_update`, `$app_open`, `$app_background` are automatic |
 | Attribution (UTM) | Collected as campaign properties; see the docs page `event-management/properties/campaign-properties` |

@@ -34,6 +34,7 @@ function refreshFlags(): void {
   stopAmplitude = hackle.isFeatureOn(CONFIG.stopAmplitudeFlagId);
   stopBraze = hackle.isFeatureOn(CONFIG.stopBrazeFlagId);
 }
+// 웹뷰 안에서는 onInitialized()가 앱 SDK를 기다리지 않는다. 앱이 SDK 초기화 완료 후 페이지를 로딩해야 한다
 void hackle.onInitialized().then(refreshFlags); // 초기화 완료 시점
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") refreshFlags(); // 다시 활성화될 때

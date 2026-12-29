@@ -89,7 +89,7 @@ A phase is done when every item is true.
 - [ ] All core funnel events go through the wrapper.
 - [ ] The flag IDs are in the wrapper config, and flags are evaluated only when Hackle finishes initializing and when the app returns to the foreground.
 - [ ] Sending to the old SDKs continues when Hackle is not ready.
-- [ ] The WebView bridge is set only for the company's own domains, before `loadUrl`. On iOS the existing `UIDelegate` is passed along.
+- [ ] The WebView bridge is set only for the company's own domains, after the app SDK finishes initializing and before the page loads. On iOS the existing `UIDelegate` is passed along.
 - [ ] Inside a WebView, the web code uses the app SDK key.
 - [ ] Login and logout set the user ID of every SDK in one place. Logout clears the Hackle user ID; it does not reset the user.
 - [ ] iOS push: Hackle handles first and passes anything else to Braze; the existing deep link code is unchanged.
@@ -119,6 +119,6 @@ A phase is done when every item is true.
 
 ## Limits
 
-- The Hackle MCP cannot create feature flags, set event aliases or show received events. The user does these in the dashboard; give them the exact list.
+- The Hackle MCP cannot create feature flags or set event aliases. The user does these in the dashboard; give them the exact list. `event-list` shows which event keys have arrived, not the individual events.
 - Campaigns, segments and experiments are rebuilt in Hackle by hand. Existing A/B test keys can be read with `experiment-list`, cohorts with `cohort-list`.
 - When the user needs something the MCP cannot do, offer to send it to the Hackle team with `feedback-submit`.
