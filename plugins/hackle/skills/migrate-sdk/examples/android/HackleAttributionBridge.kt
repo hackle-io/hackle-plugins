@@ -13,7 +13,7 @@ object HackleAttributionBridge {
         airbridge?.let { initAirbridge(app, it) }
         // deviceId는 initializeApp 반환 직후 사용 가능 → MMP를 기다리지 않고 바로 시작
         val h = HackleApp.initializeApp(app, hackleSdkKey) {
-            hackle = HackleApp.getInstance()
+            synchronized(pending) { hackle = HackleApp.getInstance() }
             Analytics.refreshFlags() // 래퍼 전환 플래그는 초기화 완료 시점에 판단
             flushPending() // 대기열은 Hackle 사용자 속성 저장에만 사용
         }
@@ -65,13 +65,13 @@ object HackleAttributionBridge {
     fun onLogin(userId: String) {
         runCatching { AppsFlyerLib.getInstance().setCustomerUserId(userId) }
         runCatching { Airbridge.setUserID(userId) }
-        withHackle { it.setUserId(userId) }
+        HackleApp.getInstance().setUserId(userId) // 대기열에 넣으면 이후 이벤트가 사용자 ID 없이 먼저 나간다
     }
 
     fun onLogout() {
         runCatching { AppsFlyerLib.getInstance().setCustomerUserId(null) }
         runCatching { Airbridge.clearUser() }
-        withHackle { it.setUserId(null) } // resetUser는 서버의 사용자 속성까지 지운다
+        HackleApp.getInstance().setUserId(null) // resetUser는 서버의 사용자 속성까지 지운다
     }
 
     // {source}_first_{key}는 처음 한 번만(setOnce), {source}_last_{key}는 매번(set)
@@ -89,8 +89,9 @@ object HackleAttributionBridge {
     }
 
     private fun withHackle(block: (HackleApp) -> Unit) {
-        val h = hackle
-        if (h != null) block(h) else synchronized(pending) { pending += block }
+        // 확인과 추가를 한 락에서 해야 flushPending과 겹쳐도 작업이 남지 않는다
+        val h = synchronized(pending) { hackle.also { if (it == null) pending += block } }
+        if (h != null) block(h)
     }
 
     private fun flushPending() {

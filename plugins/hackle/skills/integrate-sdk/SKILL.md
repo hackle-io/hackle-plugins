@@ -62,7 +62,7 @@ Following the platform page:
 3. **Wait for initialization before any other SDK call.** Before it completes, A/B tests return the default group, events can be lost, and in-app messages do not show. Use the platform's completion callback or awaitable. When the calls come from an existing tracking wrapper or other code outside the UI framework's lifecycle, chain them after it, in order, so a user ID is set before the events that follow it.
 4. In development builds, enable the SDK's debug logging if the platform has it. It is the main verification tool in Step 7.
 
-A client SDK runs where the user is (browser, app), never inside a server process that renders pages; a server SDK runs on the server with a Server key. A web app inside a native app's WebView uses the bridge from the platform's webapp-integration page, not a second SDK.
+A client SDK runs where the user is (browser, app), never inside a server process that renders pages; a server SDK runs on the server with a Server key. A web app inside a native app's WebView uses the bridge from the platform's webapp-integration page, not a second SDK. Load the page only after the **app** SDK has finished initializing: app SDK ready → set the bridge → load the URL. Inside a bridged WebView the JavaScript SDK's `onInitialized()` resolves at once and says nothing about the app SDK.
 
 ### Step 4: Identify users
 

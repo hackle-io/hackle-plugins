@@ -5,7 +5,8 @@ import Hackle
 import AppsFlyerLib
 import Airbridge
 
-final class HackleAttributionBridge: NSObject, AppsFlyerLibDelegate {
+// hackle·pending은 lock으로 보호한다
+final class HackleAttributionBridge: NSObject, AppsFlyerLibDelegate, @unchecked Sendable {
     static let shared = HackleAttributionBridge()
     struct AppsFlyerOptions { let devKey: String; let appleAppId: String }
     struct AirbridgeOptions { let appName: String; let sdkToken: String }
@@ -63,13 +64,13 @@ final class HackleAttributionBridge: NSObject, AppsFlyerLibDelegate {
     func onLogin(userId: String) {
         AppsFlyerLib.shared().customerUserID = userId
         Airbridge.setUserID(userId)
-        withHackle { $0.setUserId(userId: userId) {} }
+        Hackle.app()?.setUserId(userId: userId) {} // 대기열에 넣으면 이후 이벤트가 사용자 ID 없이 먼저 나간다
     }
 
     func onLogout() {
         AppsFlyerLib.shared().customerUserID = nil
         Airbridge.clearUser()
-        withHackle { $0.setUserId(userId: nil) {} } // resetUser는 서버의 사용자 속성까지 지운다
+        Hackle.app()?.setUserId(userId: nil) {} // resetUser는 서버의 사용자 속성까지 지운다
     }
 
     // AppsFlyerLibDelegate

@@ -11,7 +11,7 @@ After release, collect into the old SDKs and Hackle together for two weeks and c
 - Non-organic installs carry the AppsFlyer / Airbridge attribution properties.
 - The aliases of renamed keys are registered in the dashboard.
 
-The Hackle MCP has no tool that shows received events; the user checks these in the dashboard. Give them the list.
+Check which event keys have arrived with the Hackle MCP's `event-list` (`searchKeyword` per key). It does not show individual events, so the user checks the platform, the user a WebView event belongs to, the attribution properties and the aliases in the dashboard. Give them the list.
 
 ### Consistency check
 
